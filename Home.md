@@ -14,7 +14,7 @@ Java·Gradle 기반 Build 방식, Multi-stage 구성, Test 처리, Build Cache �
 EC2에서 Nginx, Backend, AI API, Embedding, MySQL, Qdrant Container를 함께 실행하기 위한 구성이다.  
 서비스 간 통신, Docker Network, 환경변수, EBS 데이터 저장 경로와 Nginx 요청 처리를 정리한다.
 
-[구현 문서](M2-페이지-주소)
+[구현 문서](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/%5BM2%5D-Docker-Compose-%EA%B8%B0%EB%B0%98-%EC%84%9C%EB%B9%84%EC%8A%A4-%EC%8B%A4%ED%96%89-%ED%99%98%EA%B2%BD-%EA%B5%AC%EC%84%B1)
 
 ## 3. [M3] CI/CD 파이프라인 구성
 
