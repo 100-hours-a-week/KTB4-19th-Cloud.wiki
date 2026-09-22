@@ -20,8 +20,8 @@ jobs:
 
       - name: Validate Compose configuration
         env:
-          # Compose의 필수 환경변수 형식을 확인하기 위한 CI 전용 비밀값이다.
-          # 실제 운영 Secret·Image를 사용하거나 AWS에 접속하지 않는다.
+          # Compose의 필수 환경변수 형식만 검증하기 위한 CI 전용 값이다.
+          # 실제 운영 Secret·이미지를 사용하거나 AWS에 접속하지 않는다.
           BACKEND_IMAGE_TAG: validation
           AI_API_IMAGE_TAG: validation
           EMBEDDING_IMAGE_TAG: validation
@@ -30,6 +30,7 @@ jobs:
           JWT_SECRET: validation-only
           LLM_BASE_URL: https://openrouter.ai/api/v1
           OPENROUTER_API_KEY: validation-only
+          LLM_MODEL: validation-model
         run: docker compose config -q
 
       - name: Create temporary TLS certificate for Nginx validation
