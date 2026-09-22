@@ -21,4 +21,4 @@ EC2에서 Nginx, Backend, AI API, Embedding, MySQL, Qdrant Container를 함께 �
 Cloud·Frontend·Backend 레포의 CI/CD 흐름과 수동 SHA 배포 방식을 정리한다.  
 GitHub Actions OIDC, IAM Role, Parameter Store, ECR·S3·EC2 배포 권한 구성을 포함한다.
 
-[구현 문서](M3-페이지-주소)
+[구현 문서](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/%5BM3%5D-CI-CD-%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8-%EA%B5%AC%EC%84%B1)
