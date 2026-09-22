@@ -1,12 +1,12 @@
 ```yaml
 name: Frontend CD
 
-# 배포할 main Commit SHA를 운영자가 선택한다.
+# 배포할 main Commit SHA 앞 7자리를 운영자가 선택한다.
 on:
   workflow_dispatch:
     inputs:
       commit_sha:
-        description: Production S3에 배포할 main Commit SHA
+        description: Production S3에 배포할 main Commit SHA 앞 7자리
         required: true
         type: string
 
@@ -40,7 +40,8 @@ jobs:
         run: |
           DEPLOY_SHA="$(git rev-parse "${DEPLOY_SHA}^{commit}")"
           git merge-base --is-ancestor "$DEPLOY_SHA" origin/main
-          echo "deploy_sha=$DEPLOY_SHA" >> "$GITHUB_ENV"
+          # CI가 앞 7자리 이름으로 보관한 Artifact를 조회한다.
+          echo "deploy_sha=${DEPLOY_SHA::7}" >> "$GITHUB_ENV"
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v5
@@ -109,4 +110,5 @@ jobs:
             --type String \
             --value "$deploy_sha" \
             --overwrite > /dev/null
+
 ```
