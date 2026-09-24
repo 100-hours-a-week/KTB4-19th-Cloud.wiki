@@ -22,3 +22,10 @@ Cloud·Frontend·Backend 레포의 CI/CD 흐름과 수동 SHA 배포 방식을 �
 GitHub Actions OIDC, IAM Role, Parameter Store, ECR·S3·EC2 배포 권한 구성을 포함한다.
 
 [구현 문서](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/%5BM3%5D-CI-CD-%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8-%EA%B5%AC%EC%84%B1)
+
+## 5. [M5] SLI/SLO 설계 및 문서화
+
+V1 운영 환경에서 일반 API·민원 변경·AI 요청별로 측정할 SLI와 초기 SLO를 정리한다.  
+최근 7일 기준의 응답 시간 목표, 민원 데이터 저장 누락 방지, 외부 LLM 장애 시 Timeout·대체 흐름 기준을 포함한다.
+
+[구현 문서](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/%5BM5%5D-SLI-SLO-%EC%84%A4%EA%B3%84-%EB%B0%8F-%EB%AC%B8%EC%84%9C%ED%99%94)
