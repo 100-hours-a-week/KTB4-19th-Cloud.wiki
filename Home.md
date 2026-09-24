@@ -36,3 +36,10 @@ V1 운영 환경에서 일반 API·민원 변경·AI 요청별로 측정할 SLI�
 최근 7일 기준의 응답 시간 목표, 민원 데이터 저장 누락 방지, 외부 LLM 장애 시 Timeout·대체 흐름 기준을 포함한다.
 
 [구현 문서](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/%5BM5%5D-SLI-SLO-%EC%84%A4%EA%B3%84-%EB%B0%8F-%EB%AC%B8%EC%84%9C%ED%99%94)
+
+## 6. [M6] 배포 검증 및 롤백 프로세스 정립
+
+Frontend·Backend·AI API·Embedding·Cloud 설정 배포의 성공 판단 기준과 실패 시 복구 절차를 정리한다.\
+Health Check, Parameter Store의 마지막 정상 SHA, 서비스별 자동 롤백 및 이전 Cloud Commit을 이용한 설정 수동 롤백 방식을 포함한다.
+
+[구현 문서](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/%5BM6%5D-%EB%B0%B0%ED%8F%AC-%EA%B2%80%EC%A6%9D-%EB%B0%8F-%EB%A1%A4%EB%B0%B1-%ED%94%84%EB%A1%9C%EC%84%B8%EC%8A%A4-%EC%A0%95%EB%A6%BD)
