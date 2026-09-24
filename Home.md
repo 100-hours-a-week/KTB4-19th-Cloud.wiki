@@ -23,6 +23,13 @@ GitHub Actions OIDC, IAM Role, Parameter Store, ECR·S3·EC2 배포 권한 구�
 
 [구현 문서](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/%5BM3%5D-CI-CD-%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8-%EA%B5%AC%EC%84%B1)
 
+## 4. [M4] 운영 접근 권한 및 로그 조회 체계
+
+팀원의 S3·MySQL·Qdrant·CloudWatch 접근 권한을 업무별로 분리해 정리한다.  
+SSM Port Forwarding 기반 데이터 조회, MySQL·Qdrant 읽기 전용 권한, 서비스별 CloudWatch Logs 조회 범위와 최소 권한 원칙을 포함한다.
+
+[구현 문서](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/%5BM4%5D-%EC%9A%B4%EC%98%81-%EC%A0%91%EA%B7%BC-%EA%B6%8C%ED%95%9C-%EB%B0%8F-%EB%A1%9C%EA%B7%B8-%EC%A1%B0%ED%9A%8C-%EC%B2%B4%EA%B3%84)
+
 ## 5. [M5] SLI/SLO 설계 및 문서화
 
 V1 운영 환경에서 일반 API·민원 변경·AI 요청별로 측정할 SLI와 초기 SLO를 정리한다.  
