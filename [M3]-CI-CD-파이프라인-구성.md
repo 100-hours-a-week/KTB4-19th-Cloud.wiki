@@ -52,10 +52,18 @@ Cloud CD는 Cloud 저장소의 설정 파일을 EC2에 반영하는 수동 배�
 | 실행 시점 | `main`에서 수동 실행 |
 | AWS 인증 | GitHub Actions OIDC Role |
 | EC2 실행 방식 | SSM Run Command |
-| 반영 파일 | `/opt/zipsai/compose.yaml`, `/opt/zipsai/nginx/default.conf` |
-| 실행 결과 | Compose 설정 검사, Container 반영, Nginx 재시작 |
+| 반영 파일 | `/opt/zipsai/compose.yaml`, `/opt/zipsai/nginx/default.conf`, 재시작 횟수 수집 Script·systemd Unit |
+| 실행 결과 | Compose 설정 검사, Container 반영, Nginx 재시작, 재시작 횟수 수집 Timer 활성화 |
 
 CD가 EC2에서 Parameter Store의 최신 Secret을 읽어 `/opt/zipsai/.env`를 다시 만든다. 이 파일은 Docker Compose 실행에 필요한 현재 이미지 SHA와 Secret을 함께 담는다.
+
+선택한 Commit에 `monitoring/restart-metrics/`가 있으면 Cloud CD는 아래 파일도 EC2 Host에 설치한다.
+
+- `/usr/local/bin/zipsai-publish-restart-metrics.sh`
+- `/etc/systemd/system/zipsai-restart-metrics.service`
+- `/etc/systemd/system/zipsai-restart-metrics.timer`
+
+설치 후 `systemctl daemon-reload`와 `systemctl enable --now zipsai-restart-metrics.timer`를 실행한다. Timer는 1분마다 실행되어 Compose Container의 재시작 증가분을 CloudWatch 사용자 지정 지표로 전송한다. 이전 Cloud Commit으로 설정을 되돌릴 때 해당 폴더가 없더라도, 이미 동작 중인 수집기는 제거하지 않아 롤백 과정에서 모니터링이 함께 중단되지 않도록 했다.
 
 - Image SHA는 기존 값을 유지한다. Cloud 설정 배포가 Backend·AI 버전을 임의로 변경하지 않도록 하기 위함이다.
 - Secret은 Parameter Store 값을 사용한다.
@@ -66,7 +74,7 @@ Cloud CD가 Compose 설정을 반영할 때 기존 Image SHA를 유지하는 이
 Cloud CD 실행에는 다음 AWS 구성이 필요하다.
 
 - GitHub OIDC 배포 Role: EC2에 SSM Run Command를 보내고 실행 결과를 조회할 권한
-- EC2 Role: `/zipsai/prod/` Parameter Store 값을 읽을 권한
+- EC2 Role: `/zipsai/prod/` Parameter Store 값을 읽을 권한과 재시작 횟수 지표 전송을 위한 `cloudwatch:PutMetricData` 권한
 - GitHub Repository Variable: `AWS_DEPLOY_ROLE_ARN`
 
 ## 5. Frontend CI
