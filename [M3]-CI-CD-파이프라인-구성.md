@@ -26,6 +26,8 @@ GitHub Actions workflow 파일은 각 담당 저장소의 `.github/workflows/`�
 
 ## 3. Cloud CI
 
+[Cloud CI 파일](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/Cloud-CI)
+
 Cloud CI는 Cloud 저장소의 `compose.yaml`과 `nginx/default.conf`가 배포 가능한 설정인지 확인한다. 애플리케이션 이미지를 Build하거나 AWS에 접속하지 않는다.
 
 | 항목 | 구성 |
@@ -39,6 +41,8 @@ Cloud CI는 Cloud 저장소의 `compose.yaml`과 `nginx/default.conf`가 배포 
 Compose 검사는 필수 환경변수 누락과 서비스·네트워크 설정 오류를 확인한다. Nginx 검사는 실제 인증서를 사용하지 않고 임시 인증서를 만들어 설정 문법만 검사한다.
 
 ## 4. Cloud CD
+
+[Cloud CD 파일](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/Cloud-CD)
 
 Cloud CD는 Cloud 저장소의 설정 파일을 EC2에 반영하는 수동 배포다. 작업 브랜치를 운영 환경에 배포하지 않도록 `main`에서 실행한 경우에만 동작한다.
 
@@ -67,6 +71,8 @@ Cloud CD 실행에는 다음 AWS 구성이 필요하다.
 
 ## 5. Frontend CI
 
+[Front CI 파일](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/Frontend-CI)
+
 Frontend CI는 React 정적 파일이 정상적으로 Test·Lint·Build 되는지 확인한다. Main에 병합된 Commit은 배포 후보 Artifact도 함께 보관한다.
 
 | 항목 | 구성 |
@@ -84,6 +90,8 @@ Frontend CI는 React 정적 파일이 정상적으로 Test·Lint·Build 되는�
 같은 Pull Request에 새 Commit이 올라오면 이전 CI는 취소한다. 반면 main 병합 후 Artifact 생성은 취소하지 않아 각 Main Commit SHA Artifact를 보관한다.
 
 ## 6. Frontend CD
+
+[Front CD 파일](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/Frontend-CD)
 
 Frontend CD는 운영자가 선택한 Main Commit SHA의 GitHub Actions Artifact를 Production S3에 반영한다.
 
@@ -106,6 +114,8 @@ Frontend CD 실행에는 다음 AWS 구성이 필요하다.
 
 ## 7. Backend CI
 
+[Backend CI 파일](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/Backend-CI)
+
 Backend CI는 Spring Boot Application과 실제 배포 Docker Image가 모두 생성 가능한지 확인한다. Main에 병합된 최종 Commit Image만 ECR에 저장한다.
 
 | 항목 | 구성 |
@@ -120,6 +130,8 @@ Backend CI는 Spring Boot Application과 실제 배포 Docker Image가 모두 �
 ECR Push는 Main 병합 후 Image를 만드는 Job에만 실행한다. 이 Job에만 AWS OIDC 권한을 부여하고, PR 검증 Job에는 ECR 접근 권한을 주지 않는다. Role ARN은 Backend 저장소의 `AWS_BACKEND_CI_ROLE_ARN` Variable에 등록한다.
 
 ## 8. Backend CD
+
+[Backend CD 파일](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/Backend-CD)
 
 Backend CD는 운영자가 선택한 Main Commit SHA Image를 EC2 Backend Container에 반영한다.
 
@@ -140,6 +152,8 @@ Backend CD 실행에는 다음 AWS 구성이 필요하다.
 - GitHub Repository Variable: `AWS_BACKEND_CD_ROLE_ARN`
 
 ## 9. AI CI
+
+[AI CI 파일](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/AI-CI)
 
 AI CI는 하나의 AI 레포에 함께 있는 `ai/`와 `embedding/`을 각각 검증하고, 변경된 서비스의 Image만 ECR에 저장한다. 두 서비스는 의존성·실행 방식·배포 단위가 다르므로 하나의 Image로 묶지 않는다.
 
@@ -166,6 +180,8 @@ AI CI 실행에는 다음 AWS 구성이 필요하다.
 - GitHub Repository Variable: `AWS_AI_CI_ROLE_ARN`
 
 ## 10. AI CD
+
+[AI CD 파일](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/AI-CD)
 
 AI CD는 운영자가 선택한 AI API 또는 Embedding의 Main Commit SHA Image를 EC2에 반영한다. 최초 배포에서는 두 Container가 모두 필요하므로 두 SHA를 함께 입력하며, 이후에는 변경하려는 서비스의 SHA만 입력할 수 있다.
 
