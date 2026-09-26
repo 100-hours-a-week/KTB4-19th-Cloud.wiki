@@ -4,6 +4,11 @@ name: Cloud CD
 # 자동 배포하지 않는다. 운영자가 GitHub Actions 화면에서 main Commit을 선택해 실행한다.
 on:
   workflow_dispatch:
+    inputs:
+      cloud_commit_sha:
+        description: 배포할 main Commit SHA (이전 정상 설정 롤백 시 해당 SHA 입력)
+        required: true
+        type: string
 
 # id-token은 GitHub가 AWS OIDC Role을 임시로 Assume하기 위해 필요하다.
 permissions:
@@ -26,8 +31,26 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      # 먼저 main 전체 이력을 받아 입력 SHA가 운영 이력인지 검증한다.
+      - name: Checkout main history
         uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      # 작업 브랜치나 임의 Commit의 설정이 운영 EC2에 반영되지 않도록 main 이력만 허용한다.
+      - name: Verify and checkout requested Cloud commit
+        id: version
+        env:
+          COMMIT_INPUT: ${{ inputs.cloud_commit_sha }}
+        run: |
+          set -euo pipefail
+
+          DEPLOY_SHA="$(git rev-parse "${COMMIT_INPUT}^{commit}")"
+          git merge-base --is-ancestor "$DEPLOY_SHA" origin/main
+          git checkout --detach "$DEPLOY_SHA"
+
+          echo "deploy_sha=$DEPLOY_SHA" >> "$GITHUB_OUTPUT"
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v5
@@ -42,10 +65,26 @@ jobs:
         env:
           COMPOSE_FILE: compose.yaml
           NGINX_FILE: nginx/default.conf
+          RESTART_METRICS_SCRIPT_FILE: monitoring/restart-metrics/zipsai-publish-restart-metrics.sh
+          RESTART_METRICS_SERVICE_FILE: monitoring/restart-metrics/zipsai-restart-metrics.service
+          RESTART_METRICS_TIMER_FILE: monitoring/restart-metrics/zipsai-restart-metrics.timer
+          DEPLOY_SHA: ${{ steps.version.outputs.deploy_sha }}
         run: |
-          # SSM Run Command는 파일 자체를 전송하지 않으므로, 두 설정 파일을 Base64 문자열로 전달한다.
+          # SSM Run Command는 파일 자체를 전송하지 않으므로, 배포 대상 파일을 Base64 문자열로 전달한다.
           COMPOSE_B64="$(base64 < "$COMPOSE_FILE" | tr -d '\n')"
           NGINX_B64="$(base64 < "$NGINX_FILE" | tr -d '\n')"
+
+          # 이전 Cloud Commit을 선택해 설정만 롤백할 수 있도록 M7 파일은 해당 Commit에 있을 때만 설치한다.
+          RESTART_METRICS_PRESENT=false
+          RESTART_METRICS_SCRIPT_B64=""
+          RESTART_METRICS_SERVICE_B64=""
+          RESTART_METRICS_TIMER_B64=""
+          if [[ -f "$RESTART_METRICS_SCRIPT_FILE" && -f "$RESTART_METRICS_SERVICE_FILE" && -f "$RESTART_METRICS_TIMER_FILE" ]]; then
+            RESTART_METRICS_PRESENT=true
+            RESTART_METRICS_SCRIPT_B64="$(base64 < "$RESTART_METRICS_SCRIPT_FILE" | tr -d '\n')"
+            RESTART_METRICS_SERVICE_B64="$(base64 < "$RESTART_METRICS_SERVICE_FILE" | tr -d '\n')"
+            RESTART_METRICS_TIMER_B64="$(base64 < "$RESTART_METRICS_TIMER_FILE" | tr -d '\n')"
+          fi
 
           # EC2에서 순서대로 실행할 명령 목록을 SSM 형식(JSON)으로 만든다.
           # 각 서비스 레포 CD가 기록한 Image Tag는 유지하고, Compose·Nginx만 갱신한다.
@@ -55,6 +94,10 @@ jobs:
             --arg ecr_registry "$ECR_REGISTRY" \
             --arg compose "$COMPOSE_B64" \
             --arg nginx "$NGINX_B64" \
+            --arg restart_metrics_present "$RESTART_METRICS_PRESENT" \
+            --arg restart_metrics_script "$RESTART_METRICS_SCRIPT_B64" \
+            --arg restart_metrics_service "$RESTART_METRICS_SERVICE_B64" \
+            --arg restart_metrics_timer "$RESTART_METRICS_TIMER_B64" \
             '{
               commands: [
                 "set -eu",
@@ -66,26 +109,39 @@ jobs:
                 ("AI_API_IMAGE_TAG=$(sudo sed -n '\''s/^AI_API_IMAGE_TAG=//p'\'' " + $app_dir + "/.env 2>/dev/null | head -n 1 || true)"),
                 ("EMBEDDING_IMAGE_TAG=$(sudo sed -n '\''s/^EMBEDDING_IMAGE_TAG=//p'\'' " + $app_dir + "/.env 2>/dev/null | head -n 1 || true)"),
                 "test -n \"$BACKEND_IMAGE_TAG\"",
-                "if test -n \"$AI_API_IMAGE_TAG\" || test -n \"$EMBEDDING_IMAGE_TAG\"; then test -n \"$AI_API_IMAGE_TAG\" && test -n \"$EMBEDDING_IMAGE_TAG\"; COMPOSE_PROFILE=ai; else COMPOSE_PROFILE=; fi",
+                "if test -n \"$AI_API_IMAGE_TAG\" || test -n \"$EMBEDDING_IMAGE_TAG\"; then test -n \"$AI_API_IMAGE_TAG\" && test -n \"$EMBEDDING_IMAGE_TAG\"; fi",
                 ("MYSQL_PASSWORD=$(aws ssm get-parameter --name /zipsai/prod/mysql/password --with-decryption --query Parameter.Value --output text --region " + $aws_region + ")"),
                 ("MYSQL_ROOT_PASSWORD=$(aws ssm get-parameter --name /zipsai/prod/mysql/root-password --with-decryption --query Parameter.Value --output text --region " + $aws_region + ")"),
                 ("JWT_SECRET=$(aws ssm get-parameter --name /zipsai/prod/jwt/secret --with-decryption --query Parameter.Value --output text --region " + $aws_region + ")"),
                 ("OPENROUTER_API_KEY=$(aws ssm get-parameter --name /zipsai/prod/ai/openrouter-api-key --with-decryption --query Parameter.Value --output text --region " + $aws_region + ")"),
+                ("QDRANT_ADMIN_API_KEY=$(aws ssm get-parameter --name /zipsai/prod/ai/qdrant-admin-api-key --with-decryption --query Parameter.Value --output text --region " + $aws_region + ")"),
+                ("QDRANT_READ_ONLY_API_KEY=$(aws ssm get-parameter --name /zipsai/prod/ai/qdrant-read-only-api-key --with-decryption --query Parameter.Value --output text --region " + $aws_region + ")"),
                 ("LLM_MODEL=$(aws ssm get-parameter --name /zipsai/prod/ai/llm-model --query Parameter.Value --output text --region " + $aws_region + ")"),
-                ("{ printf '\''BACKEND_IMAGE_TAG=%s\\n'\'' \"$BACKEND_IMAGE_TAG\"; printf '\''AI_API_IMAGE_TAG=%s\\n'\'' \"$AI_API_IMAGE_TAG\"; printf '\''EMBEDDING_IMAGE_TAG=%s\\n'\'' \"$EMBEDDING_IMAGE_TAG\"; printf '\''MYSQL_PASSWORD=%s\\n'\'' \"$MYSQL_PASSWORD\"; printf '\''MYSQL_ROOT_PASSWORD=%s\\n'\'' \"$MYSQL_ROOT_PASSWORD\"; printf '\''JWT_SECRET=%s\\n'\'' \"$JWT_SECRET\"; printf '\''LLM_BASE_URL=https://openrouter.ai/api/v1\\n'\''; printf '\''OPENROUTER_API_KEY=%s\\n'\'' \"$OPENROUTER_API_KEY\"; printf '\''LLM_MODEL=%s\\n'\'' \"$LLM_MODEL\"; } | sudo tee " + $app_dir + "/.env > /dev/null"),
+                ("{ printf '\''BACKEND_IMAGE_TAG=%s\\n'\'' \"$BACKEND_IMAGE_TAG\"; printf '\''AI_API_IMAGE_TAG=%s\\n'\'' \"$AI_API_IMAGE_TAG\"; printf '\''EMBEDDING_IMAGE_TAG=%s\\n'\'' \"$EMBEDDING_IMAGE_TAG\"; printf '\''MYSQL_PASSWORD=%s\\n'\'' \"$MYSQL_PASSWORD\"; printf '\''MYSQL_ROOT_PASSWORD=%s\\n'\'' \"$MYSQL_ROOT_PASSWORD\"; printf '\''JWT_SECRET=%s\\n'\'' \"$JWT_SECRET\"; printf '\''LLM_BASE_URL=https://openrouter.ai/api/v1\\n'\''; printf '\''OPENROUTER_API_KEY=%s\\n'\'' \"$OPENROUTER_API_KEY\"; printf '\''QDRANT_ADMIN_API_KEY=%s\\n'\'' \"$QDRANT_ADMIN_API_KEY\"; printf '\''QDRANT_READ_ONLY_API_KEY=%s\\n'\'' \"$QDRANT_READ_ONLY_API_KEY\"; printf '\''LLM_MODEL=%s\\n'\'' \"$LLM_MODEL\"; } | sudo tee " + $app_dir + "/.env > /dev/null"),
                 ("sudo chown root:root " + $app_dir + "/.env && sudo chmod 600 " + $app_dir + "/.env"),
                 ("aws ecr get-login-password --region " + $aws_region + " | sudo docker login --username AWS --password-stdin " + $ecr_registry),
-                ("sudo docker compose ${COMPOSE_PROFILE:+--profile $COMPOSE_PROFILE} --env-file " + $app_dir + "/.env -f " + $app_dir + "/compose.yaml config -q"),
-                ("sudo docker compose ${COMPOSE_PROFILE:+--profile $COMPOSE_PROFILE} --env-file " + $app_dir + "/.env -f " + $app_dir + "/compose.yaml up -d --remove-orphans --quiet-pull"),
+                ("sudo docker compose --env-file " + $app_dir + "/.env -f " + $app_dir + "/compose.yaml config -q"),
+                ("sudo docker compose --env-file " + $app_dir + "/.env -f " + $app_dir + "/compose.yaml up -d --remove-orphans --quiet-pull"),
                 ("sudo docker compose --env-file " + $app_dir + "/.env -f " + $app_dir + "/compose.yaml restart nginx")
-              ]
+              ] +
+              (if $restart_metrics_present == "true" then [
+                "sudo install -d -m 0755 /usr/local/bin /etc/systemd/system",
+                ("printf '\''%s'\'' '\''" + $restart_metrics_script + "'\'' | base64 -d | sudo tee /usr/local/bin/zipsai-publish-restart-metrics.sh > /dev/null"),
+                ("printf '\''%s'\'' '\''" + $restart_metrics_service + "'\'' | base64 -d | sudo tee /etc/systemd/system/zipsai-restart-metrics.service > /dev/null"),
+                ("printf '\''%s'\'' '\''" + $restart_metrics_timer + "'\'' | base64 -d | sudo tee /etc/systemd/system/zipsai-restart-metrics.timer > /dev/null"),
+                "sudo chown root:root /usr/local/bin/zipsai-publish-restart-metrics.sh /etc/systemd/system/zipsai-restart-metrics.service /etc/systemd/system/zipsai-restart-metrics.timer",
+                "sudo chmod 755 /usr/local/bin/zipsai-publish-restart-metrics.sh",
+                "sudo chmod 644 /etc/systemd/system/zipsai-restart-metrics.service /etc/systemd/system/zipsai-restart-metrics.timer",
+                "sudo systemctl daemon-reload",
+                "sudo systemctl enable --now zipsai-restart-metrics.timer"
+              ] else [] end)
             }' > ssm-parameters.json
 
           COMMAND_ID="$(aws ssm send-command \
             --document-name AWS-RunShellScript \
             --instance-ids "$INSTANCE_ID" \
             --parameters file://ssm-parameters.json \
-            --comment "Deploy Cloud configuration: $GITHUB_SHA" \
+            --comment "Deploy Cloud configuration: $DEPLOY_SHA" \
             --query 'Command.CommandId' \
             --output text)"
 
