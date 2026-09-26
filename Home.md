@@ -43,3 +43,11 @@ Frontend·Backend·AI API·Embedding·Cloud 설정 배포의 성공 판단 기�
 Health Check, Parameter Store의 마지막 정상 SHA, 서비스별 자동 롤백 및 이전 Cloud Commit을 이용한 설정 수동 롤백 방식을 포함한다.
 
 [구현 문서](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/%5BM6%5D-%EB%B0%B0%ED%8F%AC-%EA%B2%80%EC%A6%9D-%EB%B0%8F-%EB%A1%A4%EB%B0%B1-%ED%94%84%EB%A1%9C%EC%84%B8%EC%8A%A4-%EC%A0%95%EB%A6%BD)
+
+
+## 8. [M8] 부하 테스트 시나리오 설계 및 구현
+
+V1 사용자 흐름을 기준으로 단일 EC2 환경에서 Backend·AI·MySQL·Qdrant의 병목 지점을 확인하는 부하 테스트 방식을 정리한다.\
+Closed Model 기반 Smoke Test·Load Test·Stress Test, 문서 색인 병행 시나리오, 결과에 따른 특정 API 병목 진단과 CPU·메모리·EBS·오류 지표 수집 방식을 포함한다.
+
+[구현 문서](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/%5BM8%5D-%EB%B6%80%ED%95%98-%ED%85%8C%EC%8A%A4%ED%8A%B8-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4-%EC%84%A4%EA%B3%84-%EB%B0%8F-%EA%B5%AC%ED%98%84)
