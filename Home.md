@@ -70,3 +70,10 @@ VU를 단계적으로 증가시키며 API별 성공률·p95 응답 시간·AI �
 - [부하 테스트 시나리오 설계 및 구현](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/%5BM8%5D-%EB%B6%80%ED%95%98-%ED%85%8C%EC%8A%A4%ED%8A%B8-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4-%EC%84%A4%EA%B3%84-%EB%B0%8F-%EA%B5%AC%ED%98%84)
 
 - [부하 테스트 실행 결과](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/%5BM8%5D-%EB%B6%80%ED%95%98-%ED%85%8C%EC%8A%A4%ED%8A%B8-%EC%8B%A4%ED%96%89-%EA%B2%B0%EA%B3%BC)
+
+## 11. [M11] 배포 이후 이슈 리포트 작성
+
+배포 이후 발생한 설정 누락, Container 재시작, AI 요청 timeout, 반복 API 호출로 인한 자원 포화, Docker 이미지 레이어 누적 등 운영 이슈를 기록하고 분석한다.\
+각 이슈에서 발생 상황·영향·원인·확인 과정·해결·재발 방지를 정리해, 동일한 문제가 재발했을 때 원인 파악과 대응 시간을 줄이는 것을 목표로 한다.
+
+[구현 문서](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/%5BM11%5D-%EB%B0%B0%ED%8F%AC-%EC%9D%B4%ED%9B%84-%EC%9D%B4%EC%8A%88-%EB%A6%AC%ED%8F%AC%ED%8A%B8)
