@@ -7,7 +7,7 @@
 
 (마지막 업데이트 : 2026-09-30)
 
-- [트러블슈팅 로그](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/%ED%8A%B8%EB%9F%AC%EB%B8%94%EC%8A%88%ED%8C%85)
+[트러블슈팅 로그](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/%ED%8A%B8%EB%9F%AC%EB%B8%94%EC%8A%88%ED%8C%85)
 
 ---
 
