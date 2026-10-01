@@ -46,14 +46,16 @@ Health Check, Parameter Store의 마지막 정상 SHA, 서비스별 자동 롤�
 
 ## 7. [M7] 장애 알림 시스템 구축
 
-운영 중 Container의 반복 재시작을 감지하고 운영자에게 알리는 체계를 구성한다.\
-Docker 자동 재시작 정책, systemd Timer 기반 재시작 횟수 수집, CloudWatch Custom Metric·Alarm, SNS 이메일 알림과 일시적 오류 및 반복 장애를 구분하는 기준을 포함한다.
+V1 운영 환경에서 요청 급증·API 5xx·AI 단계 실패 및 timeout·Container 반복 재시작·EC2 CPU·메모리·상태 검사 이상을 감지하고, CloudWatch Alarm과 SNS를 통해 Discord로 알리는 체계를 구성한다.\
+Alarm 발생 후에는 CloudWatch Dashboard와 Logs Insights, 구조화 로그 및 `trace_id`를 사용해 영향 범위와 원인을 분석한다. Alarm은 이상 징후를 탐지·통지하는 역할이며, 요청 차단은 Nginx Rate Limit·연결 제한·WAF 등 별도 방어 정책으로 보완한다.
 
 [구현 문서](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/%5BM7%5D-%EC%9E%A5%EC%95%A0-%EC%95%8C%EB%A6%BC-%EC%8B%9C%EC%8A%A4%ED%85%9C-%EA%B5%AC%EC%B6%95)
 
 ## 8. [M8] 부하 테스트 시나리오 설계 및 구현
 
-V1 사용자 흐름을 기준으로 단일 EC2 환경에서 Backend·AI·MySQL·Qdrant의 병목 지점을 확인하는 부하 테스트 방식을 정리한다.\
-Closed Model 기반 Smoke Test·Load Test·Stress Test, 문서 색인 병행 시나리오, 결과에 따른 특정 API 병목 진단과 CPU·메모리·EBS·오류 지표 수집 방식을 포함한다.
+V1의 핵심 사용자 흐름을 기준으로 일반 Backend API와 민원 AI·규정 질의 AI를 분리해 부하를 검증한다.\
+VU를 단계적으로 증가시키며 API별 성공률·p95 응답 시간·AI 단계별 처리 시간·EC2 및 Container 자원 사용률을 함께 확인하고, 병목 구간을 분석한다.
 
-[구현 문서](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/%5BM8%5D-%EB%B6%80%ED%95%98-%ED%85%8C%EC%8A%A4%ED%8A%B8-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4-%EC%84%A4%EA%B3%84-%EB%B0%8F-%EA%B5%AC%ED%98%84)
+- [부하 테스트 시나리오 설계 및 구현](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/%5BM8%5D-%EB%B6%80%ED%95%98-%ED%85%8C%EC%8A%A4%ED%8A%B8-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4-%EC%84%A4%EA%B3%84-%EB%B0%8F-%EA%B5%AC%ED%98%84)
+
+- [부하 테스트 실행 결과](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/%5BM8%5D-%EB%B6%80%ED%95%98-%ED%85%8C%EC%8A%A4%ED%8A%B8-%EC%8B%A4%ED%96%89-%EA%B2%B0%EA%B3%BC)
