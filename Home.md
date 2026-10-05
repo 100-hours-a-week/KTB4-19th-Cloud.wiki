@@ -77,3 +77,10 @@ VU를 단계적으로 증가시키며 API별 성공률·p95 응답 시간·AI �
 각 이슈에서 발생 상황·영향·원인·확인 과정·해결·재발 방지를 정리해, 동일한 문제가 재발했을 때 원인 파악과 대응 시간을 줄이는 것을 목표로 한다.
 
 [구현 문서](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/%5BM11%5D-%EB%B0%B0%ED%8F%AC-%EC%9D%B4%ED%9B%84-%EC%9D%B4%EC%8A%88-%EB%A6%AC%ED%8F%AC%ED%8A%B8)
+
+## 12. [M12] 병목 지점 분석 및 비용 예측
+
+부하 테스트·CloudWatch 지표·구조화 로그를 바탕으로 실제 AI 포함 경로와 Backend-only 경로의 병목을 구분해 분석한다.  
+현재 안정 처리량 경계와 HikariCP 커넥션 획득 대기 등 확인된 병목 후보를 정리하고, 코드·설정 개선, 인스턴스 증설, 서비스 분리 등 개선 대안별 비용과 운영 부담을 비교한다. 이를 통해 다음 구조 개선의 우선순위와 근거를 마련하는 것을 목표로 한다.
+
+[구현 문서](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/%5BM12%5D-%EB%B3%91%EB%AA%A9-%EC%A7%80%EC%A0%90-%EB%B6%84%EC%84%9D-%EB%B0%8F-%EB%B9%84%EC%9A%A9-%EC%98%88%EC%B8%A1)
