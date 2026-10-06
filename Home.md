@@ -84,3 +84,10 @@ VU를 단계적으로 증가시키며 API별 성공률·p95 응답 시간·AI �
 현재 안정 처리량 경계와 HikariCP 커넥션 획득 대기 등 확인된 병목 후보를 정리하고, 코드·설정 개선, 인스턴스 증설, 서비스 분리 등 개선 대안별 비용과 운영 부담을 비교한다. 이를 통해 다음 구조 개선의 우선순위와 근거를 마련하는 것을 목표로 한다.
 
 [구현 문서](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/%5BM12%5D-%EB%B3%91%EB%AA%A9-%EC%A7%80%EC%A0%90-%EB%B6%84%EC%84%9D-%EB%B0%8F-%EB%B9%84%EC%9A%A9-%EC%98%88%EC%B8%A1)
+
+## 13. [M13] 현재 Docker Compose 기반 구조의 한계 분석
+
+현재 운영 중인 단일 EC2·Docker Compose 구조와 V1 부하 테스트 결과를 바탕으로 서비스 연속성, 자원 경합, 독립 확장, 배포·복구 측면의 한계를 분석한다.\
+Docker Compose 자체의 문제가 아니라 여러 Workload를 하나의 Host에서 운영하는 구조의 한계를 구분하고, Scale-Up·Compose 복제 등의 대안을 비교한다. 이를 통해 API Backend, Database, 공용 상태, 비동기 작업을 분리해야 하는 이유와 V2 구현 후 검증 기준을 마련하는 것을 목표로 한다.
+
+[구현 문서](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/%5BM13%5D-%ED%98%84%EC%9E%AC-Docker-Compose-%EA%B8%B0%EB%B0%98-%EA%B5%AC%EC%A1%B0%EC%9D%98-%ED%95%9C%EA%B3%84-%EB%B6%84%EC%84%9D)
