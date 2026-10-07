@@ -178,7 +178,6 @@ SSE는 Backend가 `30초`마다 Heartbeat를 전송하고 ALB Idle Timeout은 `1
 | 설정 | 초기값 |
 | --- | ---: |
 | Visibility Timeout | `30초` |
-| 처리 중 연장 | `ChangeMessageVisibility` 사용 |
 | `maxReceiveCount` | `3회` |
 | DLQ 보관 기간 | `14일` |
 | Alarm | DLQ Visible Message가 `1개 이상`이면 알림 |
