@@ -98,3 +98,10 @@ M13에서 확인한 단일 EC2 구조의 장애 영향과 독립 확장 한계�
 API와 Worker를 별도의 ECS Service로 분리하고, Private Subnet·SQS·DLQ·Health Check·Graceful Shutdown 등 운영에 필요한 기준을 정의한다. 이를 통해 기존 서비스를 유지하면서 V2 인프라를 구성하고, 이후 Terraform IaC로 구현하기 위한 기준을 마련하는 것을 목표로 한다.
 
 [구현 문서](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/%5BM14%5D-ECS-%EA%B8%B0%EB%B0%98-%EB%B0%B0%ED%8F%AC-%EA%B5%AC%EC%A1%B0-%EC%84%A4%EA%B3%84)
+
+## 14-1. [M14-1] 데이터베이스 무중단 마이그레이션
+
+현재 Docker Container MySQL의 데이터와 변경분을 신규 EC2 MySQL Primary·Replica 구조로 이전하는 무중단 마이그레이션 방식을 설계한다.\
+논리 Dump와 GTID 기반 비동기 복제로 초기 데이터를 동기화하고, 전환 방식들을 비교해 Dual Write·Transactional Outbox 기반의 단계적 전환 방향을 정의한다. 이를 통해 서비스 요청과 데이터 정합성을 유지하면서 신규 Database로 전환하고, 장애 발생 시 안전하게 Rollback할 수 있는 기준을 마련하는 것을 목표로 한다.
+
+[구현 문서](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/%5BM14-1%5D-%EB%8D%B0%EC%9D%B4%ED%84%B0%EB%B2%A0%EC%9D%B4%EC%8A%A4-%EB%AC%B4%EC%A4%91%EB%8B%A8-%EB%A7%88%EC%9D%B4%EA%B7%B8%EB%A0%88%EC%9D%B4%EC%85%98)
