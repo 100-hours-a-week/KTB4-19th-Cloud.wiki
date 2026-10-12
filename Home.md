@@ -104,4 +104,4 @@ API와 Worker를 별도의 ECS Service로 분리하고, Private Subnet·SQS·DLQ
 현재 Docker Container MySQL의 데이터와 변경분을 신규 EC2 MySQL Primary·Replica 구조로 이전하는 무중단 마이그레이션 방식을 설계한다.\
 논리 Dump와 GTID 기반 비동기 복제로 초기 데이터를 동기화하고, 전환 방식들을 비교해 Dual Write·Transactional Outbox 기반의 단계적 전환 방향을 정의한다. 이를 통해 서비스 요청과 데이터 정합성을 유지하면서 신규 Database로 전환하고, 장애 발생 시 안전하게 Rollback할 수 있는 기준을 마련하는 것을 목표로 한다.
 
-[구현 문서](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/%5BM14-1%5D-%EB%8D%B0%EC%9D%B4%ED%84%B0%EB%B2%A0%EC%9D%B4%EC%8A%A4-%EB%AC%B4%EC%A4%91%EB%8B%A8-%EB%A7%88%EC%9D%B4%EA%B7%B8%EB%A0%88%EC%9D%B4%EC%85%98)
+[구현 문서](https://github.com/100-hours-a-week/KTB4-19th-Cloud/wiki/%5BM14%E2%80%901%5D-%EB%8D%B0%EC%9D%B4%ED%84%B0%EB%B2%A0%EC%9D%B4%EC%8A%A4-%EB%AC%B4%EC%A4%91%EB%8B%A8-%EB%A7%88%EC%9D%B4%EA%B7%B8%EB%A0%88%EC%9D%B4%EC%85%98)
